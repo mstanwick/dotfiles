@@ -103,8 +103,14 @@
   ;; so current-kill reads the X clipboard instead of the Emacs kill ring.
   ;; By the second org-refile, the X clipboard has the previous heading
   ;; (synced from Windows), causing org-paste-subtree to insert the wrong
-  ;; content.  Nil this out so current-kill always uses the kill ring.
-  (setq interprogram-paste-function nil)
+  ;; content.  Read directly from the Windows clipboard via PowerShell to
+  ;; bypass the async X sync and restore Windows→Emacs paste support.
+  (setq interprogram-paste-function
+        (lambda ()
+          (let ((clip (shell-command-to-string
+                       "powershell.exe -command Get-Clipboard 2>/dev/null")))
+            (unless (string-empty-p (string-trim clip))
+              (string-trim-right clip "\n")))))
   ;; Open links in the Windows default browser. `start-process' passes the
   ;; URL as one argument, so it needs no shell quoting and doesn't block.
   (setq browse-url-browser-function
