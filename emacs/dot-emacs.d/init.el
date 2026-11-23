@@ -110,7 +110,7 @@
           (let ((clip (shell-command-to-string
                        "powershell.exe -command Get-Clipboard 2>/dev/null")))
             (unless (string-empty-p (string-trim clip))
-              (string-trim-right clip "\n")))))
+              (string-trim-right (replace-regexp-in-string "\r" "" clip) "\n")))))
   ;; Open links in the Windows default browser. `start-process' passes the
   ;; URL as one argument, so it needs no shell quoting and doesn't block.
   (setq browse-url-browser-function
