@@ -234,9 +234,9 @@
   :custom
   (vertico-cycle t)
   :init
-  (vertico-mode 1))
-
-(add-hook 'rfn-eshadow-update-overlay-hook #'vertico-directory-tidy)
+  (vertico-mode 1)
+  :config
+  (add-hook 'rfn-eshadow-update-overlay-hook #'vertico-directory-tidy))
 
 (use-package savehist
   :ensure nil
@@ -644,8 +644,7 @@
 ;; major-mode-remap-alist is managed by treesit-auto, which only remaps
 ;; when the grammar is actually available. No manual list needed.
 
-(setq treesit-font-lock-level 4
-      js2-basic-offset 2)
+(setq treesit-font-lock-level 4)
 
 ;; LSP via Eglot (built-in since Emacs 29)
 (use-package eglot
@@ -689,7 +688,8 @@
 ;; js-mode is remapped to typescript-ts-mode via major-mode-remap-alist,
 ;; so js-mode-hook never fires. All JS/TS hooks go on typescript-ts-mode-hook.
 (use-package js2-mode
-  :hook (typescript-ts-mode . js2-minor-mode))
+  :hook (typescript-ts-mode . js2-minor-mode)
+  :config (setq js2-basic-offset 2))
 (use-package prettier-js
   :hook ((typescript-ts-mode web-mode) . prettier-js-mode))
 
@@ -839,9 +839,10 @@
    ("M-g w" . avy-goto-word-1)
    ("M-g e" . avy-goto-word-0))
   :bind*
-  ("C-'" . avy-goto-char-2))
-(avy-setup-default)
-(global-set-key (kbd "C-c C-j") #'avy-resume)
+  ("C-'" . avy-goto-char-2)
+  :config
+  (avy-setup-default)
+  (global-set-key (kbd "C-c C-j") #'avy-resume))
 
 (use-package elfeed-org)  ; called from elfeed's :config
 (use-package elfeed
@@ -1007,9 +1008,14 @@
   :ensure t
   :config
   (setq agent-shell-anthropic-authentication
-        (agent-shell-anthropic-make-authentication :login t)
-        agent-shell-prefer-viewport-interaction t))
-(setopt agent-shell-show-cost-indicator t)
+        (agent-shell-anthropic-make-authentication :login t))
+  (setopt agent-shell-show-cost-indicator t))
+
+(use-package agent-shell-studio
+  :vc (:url "https://github.com/OmarAlhelo/agent-shell-studio" :rev :newest)
+  :after agent-shell
+  :demand t
+  :config (agent-shell-studio-mode 1))
 
 ;;; Private, Work and Local Configuration
 ;; Optional layers, loaded last so they can override anything above:
